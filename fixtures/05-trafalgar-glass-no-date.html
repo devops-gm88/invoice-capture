@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TGM-2026-0450</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { width: 8.5in; height: 11in; position: relative;
+         font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #111; }
+  .page { position: absolute; inset: 0; padding: 0.75in 0.8in; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .vendor { font-size: 18pt; font-weight: 700; letter-spacing: 0.01em;
+               white-space: nowrap; max-width: 4.5in; }
+  .addr { font-size: 9.5pt; color: #222; margin-top: 6pt; line-height: 1.4; }
+  .doc { text-align: right; }
+  .doc-word { font-size: 30pt; font-weight: 700; letter-spacing: 0.12em; }
+  .doc-no { font-size: 11pt; letter-spacing: 0.05em; margin-top: 4pt; }
+  .rule { border-top: 1.2pt solid #111; margin: 18pt 0 0; }
+  .cols { display: flex; justify-content: space-between; margin-top: 16pt; }
+  table.meta { border-collapse: collapse; font-size: 10.5pt; }
+  table.meta td { padding: 3.5pt 0; vertical-align: baseline; }
+  table.meta td.k { text-transform: uppercase; letter-spacing: 0.09em; font-size: 8.5pt;
+                     color: #333; width: 150pt; }
+  table.meta td.v { font-weight: 700; width: 190pt; }
+  .bill { font-size: 9.5pt; color: #222; line-height: 1.45; text-align: right; }
+  .bill .cap { text-transform: uppercase; letter-spacing: 0.09em; font-size: 8.5pt; color: #333; }
+  table.items { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-top: 22pt; }
+  table.items th { text-align: left; font-size: 8.5pt; letter-spacing: 0.09em;
+                    text-transform: uppercase; color: #333; padding: 0 0 4pt;
+                    border-bottom: 1pt solid #111; }
+  table.items td { padding: 6pt 0; border-bottom: 0.6pt solid #bbb; }
+  .num { text-align: right; }
+  table.tot { border-collapse: collapse; margin: 14pt 0 0 auto; width: 46%; font-size: 10.5pt; }
+  table.tot td { padding: 3.5pt 0; }
+  table.tot td.v { text-align: right; }
+  table.tot tr.grand td { border-top: 1.2pt solid #111; font-weight: 700; font-size: 12pt;
+                           padding-top: 6pt; }
+  .foot { position: absolute; left: 0.8in; right: 0.8in; bottom: 0.7in;
+           font-size: 8.5pt; color: #333; border-top: 0.6pt solid #999; padding-top: 6pt; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div>
+      <div class="vendor">TRAFALGAR GLASS AND MIRROR</div>
+      <div class="addr">125 Cross Avenue<br>Oakville, ON L6J 2W7</div>
+    </div>
+    <div class="doc">
+      <div class="doc-word">INVOICE</div>
+      <div class="doc-no">TGM-2026-0450</div>
+    </div>
+  </div>
+  <div class="rule"></div>
+  <div class="cols">
+    <table class="meta">
+      <tr><td class="k">Invoice No.</td><td class="v">TGM-2026-0450</td></tr>
+      <tr><td class="k">Invoice Date</td><td class="v">see attached</td></tr>
+      <tr><td class="k">Due Date</td><td class="v">2026-12-01</td></tr>
+      <tr><td class="k">PO / Job</td><td class="v">2199-SIXTH-114</td></tr>
+    </table>
+    <div class="bill">
+      <div class="cap">Bill to</div>
+      Maple Ridge Holdings<br>88 Trafalgar Road<br>Oakville, ON L6J 3G5
+    </div>
+  </div>
+  <table class="items">
+    <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+    <tbody>      <tr><td>Replace window pane, unit 4</td><td class="num">1</td><td class="num">260.00</td><td class="num">260.00</td></tr>
+      <tr><td>Labour</td><td class="num">1</td><td class="num">80.00</td><td class="num">80.00</td></tr></tbody>
+  </table>
+  <table class="tot">
+    <tr><td>Subtotal</td><td class="v">340.00</td></tr>
+    <tr><td>HST (13%)</td><td class="v">44.20</td></tr>
+    <tr class="grand"><td>Total due</td><td class="v">384.20</td></tr>
+  </table>
+  <div class="foot">Payment due 2026-12-01. Please quote invoice number TGM-2026-0450 with payment.</div>
+</div>
+</body>
+</html>

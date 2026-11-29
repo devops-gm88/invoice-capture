@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invoice-capture"
+version = "0.1.0"
+description = "Offline invoice capture: photographed or scanned supplier invoices to checked structured records, with no upload"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "SK Saimon (Super Intelligence Systems)"}]
+keywords = ["invoice", "ocr", "document-extraction", "offline", "tesseract"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = []
+
+[project.scripts]
+invoice-capture = "invoicecapture.cli:main"
+
+[tool.setuptools]
+packages = ["invoicecapture"]

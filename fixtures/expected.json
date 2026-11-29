@@ -1,0 +1,89 @@
+{
+  "_note": "Derived from invoices.json by make_fixtures.py. Do not edit by hand.",
+  "fixtures": {
+    "01-halton-property.pdf": {
+      "duplicate_of": null,
+      "expect_hold": null,
+      "fields": {
+        "due_date": "2026-12-18",
+        "invoice_date": "2026-11-18",
+        "invoice_no": "HPS-2026-0473",
+        "job_po": "2199-SIXTH-114",
+        "subtotal": "357.40",
+        "tax": "46.46",
+        "total": "403.86",
+        "vendor": "HALTON PROPERTY SERVICES"
+      }
+    },
+    "02-brant-legal.pdf": {
+      "duplicate_of": null,
+      "expect_hold": null,
+      "fields": {
+        "due_date": "2026-12-03",
+        "invoice_date": "2026-11-03",
+        "invoice_no": "BC-2026-1102",
+        "job_po": "4421-CONVEY",
+        "subtotal": "512.50",
+        "tax": "66.63",
+        "total": "579.13",
+        "vendor": "BRANT AND CO LEGAL SERVICES"
+      }
+    },
+    "03-sixth-line-plumbing.pdf": {
+      "duplicate_of": null,
+      "expect_hold": null,
+      "fields": {
+        "due_date": "2026-12-05",
+        "invoice_date": "2026-11-21",
+        "invoice_no": "SLP-2026-0891",
+        "job_po": "2199-SIXTH-114",
+        "subtotal": "228.00",
+        "tax": "29.64",
+        "total": "257.64",
+        "vendor": "SIXTH LINE PLUMBING"
+      }
+    },
+    "04-oakville-lock-bad-total.pdf": {
+      "duplicate_of": null,
+      "expect_hold": "total_mismatch",
+      "fields": {
+        "due_date": "2026-11-24",
+        "invoice_date": "2026-11-09",
+        "invoice_no": "OLS-2026-0233",
+        "job_po": "7710-MAINT",
+        "subtotal": "323.00",
+        "tax": "41.99",
+        "total": "366.99",
+        "vendor": "OAKVILLE LOCK AND SAFE"
+      }
+    },
+    "05-trafalgar-glass-no-date.pdf": {
+      "duplicate_of": null,
+      "expect_hold": "missing_date",
+      "fields": {
+        "due_date": "2026-12-01",
+        "invoice_date": null,
+        "invoice_no": "TGM-2026-0450",
+        "job_po": "2199-SIXTH-114",
+        "subtotal": "340.00",
+        "tax": "44.20",
+        "total": "384.20",
+        "vendor": "TRAFALGAR GLASS AND MIRROR"
+      }
+    },
+    "06-halton-property-rescan.pdf": {
+      "duplicate_of": "01-halton-property",
+      "expect_hold": "duplicate",
+      "fields": {
+        "due_date": "2026-12-18",
+        "invoice_date": "2026-11-18",
+        "invoice_no": "HPS-2026-0473",
+        "job_po": "2199-SIXTH-114",
+        "subtotal": "357.40",
+        "tax": "46.46",
+        "total": "403.86",
+        "vendor": "HALTON PROPERTY SERVICES"
+      }
+    }
+  }
+}

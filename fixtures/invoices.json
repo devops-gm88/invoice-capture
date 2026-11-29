@@ -1,0 +1,233 @@
+{
+  "_note": "Single source of truth for the synthetic invoices. fixtures/make_fixtures.py renders one HTML page and one PDF per record, and writes expected.json from the same data. Every value here is invented; no real supplier or person is described.",
+  "invoices": [
+    {
+      "file": "01-halton-property",
+      "vendor_name": "HALTON PROPERTY SERVICES",
+      "vendor_address": [
+        "2199 Sixth Line, Unit 4",
+        "Oakville, ON L6H 3P8"
+      ],
+      "bill_to": [
+        "Maple Ridge Holdings",
+        "88 Trafalgar Road",
+        "Oakville, ON L6J 3G5"
+      ],
+      "invoice_no": "HPS-2026-0473",
+      "invoice_date": "2026-11-18",
+      "invoice_date_text": "2026-11-18",
+      "due_date": "2026-12-18",
+      "job_po": "2199-SIXTH-114",
+      "lines": [
+        [
+          "Bathroom re-caulk and seal, unit 4",
+          "3.5",
+          "68.00",
+          "238.00"
+        ],
+        [
+          "Supply and install shut-off valve",
+          "1",
+          "119.40",
+          "119.40"
+        ]
+      ],
+      "subtotal": "357.40",
+      "tax_label": "HST (13%)",
+      "tax": "46.46",
+      "total": "403.86",
+      "expect_hold": null,
+      "duplicate_of": null
+    },
+    {
+      "file": "02-brant-legal",
+      "vendor_name": "BRANT AND CO LEGAL SERVICES",
+      "vendor_address": [
+        "123 Lakeshore Road East",
+        "Oakville, ON L6J 1H3"
+      ],
+      "bill_to": [
+        "Maple Ridge Holdings",
+        "88 Trafalgar Road",
+        "Oakville, ON L6J 3G5"
+      ],
+      "invoice_no": "BC-2026-1102",
+      "invoice_date": "2026-11-03",
+      "invoice_date_text": "2026-11-03",
+      "due_date": "2026-12-03",
+      "job_po": "4421-CONVEY",
+      "lines": [
+        [
+          "Title search and registration",
+          "1",
+          "425.00",
+          "425.00"
+        ],
+        [
+          "Disbursements",
+          "1",
+          "87.50",
+          "87.50"
+        ]
+      ],
+      "subtotal": "512.50",
+      "tax_label": "HST (13%)",
+      "tax": "66.63",
+      "total": "579.13",
+      "expect_hold": null,
+      "duplicate_of": null
+    },
+    {
+      "file": "03-sixth-line-plumbing",
+      "vendor_name": "SIXTH LINE PLUMBING",
+      "vendor_address": [
+        "1450 Sixth Line",
+        "Oakville, ON L6H 1X8"
+      ],
+      "bill_to": [
+        "Maple Ridge Holdings",
+        "88 Trafalgar Road",
+        "Oakville, ON L6J 3G5"
+      ],
+      "invoice_no": "SLP-2026-0891",
+      "invoice_date": "2026-11-21",
+      "invoice_date_text": "2026-11-21",
+      "due_date": "2026-12-05",
+      "job_po": "2199-SIXTH-114",
+      "lines": [
+        [
+          "Furnace filter replacement, 2 filters",
+          "2",
+          "45.00",
+          "90.00"
+        ],
+        [
+          "Labour, 1.5 hours",
+          "1.5",
+          "92.00",
+          "138.00"
+        ]
+      ],
+      "subtotal": "228.00",
+      "tax_label": "HST (13%)",
+      "tax": "29.64",
+      "total": "257.64",
+      "expect_hold": null,
+      "duplicate_of": null
+    },
+    {
+      "file": "04-oakville-lock-bad-total",
+      "vendor_name": "OAKVILLE LOCK AND SAFE",
+      "vendor_address": [
+        "310 Kerr Street",
+        "Oakville, ON L6K 3B3"
+      ],
+      "bill_to": [
+        "Maple Ridge Holdings",
+        "88 Trafalgar Road",
+        "Oakville, ON L6J 3G5"
+      ],
+      "invoice_no": "OLS-2026-0233",
+      "invoice_date": "2026-11-09",
+      "invoice_date_text": "2026-11-09",
+      "due_date": "2026-11-24",
+      "job_po": "7710-MAINT",
+      "lines": [
+        [
+          "Rekey six cylinders",
+          "6",
+          "38.00",
+          "228.00"
+        ],
+        [
+          "Service call",
+          "1",
+          "95.00",
+          "95.00"
+        ]
+      ],
+      "subtotal": "323.00",
+      "tax_label": "HST (13%)",
+      "tax": "41.99",
+      "total": "366.99",
+      "expect_hold": "total_mismatch",
+      "duplicate_of": null
+    },
+    {
+      "file": "05-trafalgar-glass-no-date",
+      "vendor_name": "TRAFALGAR GLASS AND MIRROR",
+      "vendor_address": [
+        "125 Cross Avenue",
+        "Oakville, ON L6J 2W7"
+      ],
+      "bill_to": [
+        "Maple Ridge Holdings",
+        "88 Trafalgar Road",
+        "Oakville, ON L6J 3G5"
+      ],
+      "invoice_no": "TGM-2026-0450",
+      "invoice_date": null,
+      "invoice_date_text": "see attached",
+      "due_date": "2026-12-01",
+      "job_po": "2199-SIXTH-114",
+      "lines": [
+        [
+          "Replace window pane, unit 4",
+          "1",
+          "260.00",
+          "260.00"
+        ],
+        [
+          "Labour",
+          "1",
+          "80.00",
+          "80.00"
+        ]
+      ],
+      "subtotal": "340.00",
+      "tax_label": "HST (13%)",
+      "tax": "44.20",
+      "total": "384.20",
+      "expect_hold": "missing_date",
+      "duplicate_of": null
+    },
+    {
+      "file": "06-halton-property-rescan",
+      "vendor_name": "HALTON PROPERTY SERVICES",
+      "vendor_address": [
+        "2199 Sixth Line, Unit 4",
+        "Oakville, ON L6H 3P8"
+      ],
+      "bill_to": [
+        "Maple Ridge Holdings",
+        "88 Trafalgar Road",
+        "Oakville, ON L6J 3G5"
+      ],
+      "invoice_no": "HPS-2026-0473",
+      "invoice_date": "2026-11-18",
+      "invoice_date_text": "2026-11-18",
+      "due_date": "2026-12-18",
+      "job_po": "2199-SIXTH-114",
+      "lines": [
+        [
+          "Bathroom re-caulk and seal, unit 4",
+          "3.5",
+          "68.00",
+          "238.00"
+        ],
+        [
+          "Supply and install shut-off valve",
+          "1",
+          "119.40",
+          "119.40"
+        ]
+      ],
+      "subtotal": "357.40",
+      "tax_label": "HST (13%)",
+      "tax": "46.46",
+      "total": "403.86",
+      "expect_hold": "duplicate",
+      "duplicate_of": "01-halton-property"
+    }
+  ]
+}
