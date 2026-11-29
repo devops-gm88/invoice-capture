@@ -4,9 +4,11 @@ A photographed or scanned supplier invoice becomes a checked structured record o
 computer. The tool does not upload anything, and it does not file a record it cannot verify.
 
 [![CI](https://github.com/devops-gm88/invoice-capture/actions/workflows/ci.yml/badge.svg)](https://github.com/devops-gm88/invoice-capture/actions/workflows/ci.yml)
-**65 unittest tests**, Python 3.11 / 3.12 / 3.13, standard library plus Tesseract. Six synthetic
-supplier invoices: **48/48** expected field values extracted exactly, **3 held** by validation
-(a wrong total, an unreadable date, a duplicate), and **0 silently filed with wrong numbers**.
+**65 unittest tests**, Python 3.11 / 3.12 / 3.13, standard library plus Tesseract, green in
+[CI run 46288186791](https://github.com/devops-gm88/invoice-capture/actions/runs/46288186791).
+Six synthetic supplier invoices: **48/48** expected field values extracted exactly,
+**3 held** by validation (a wrong total, an unreadable date, a duplicate), and **0 silently
+filed with wrong numbers**.
 
 ```bash
 python3 -m invoicecapture fixtures/ --out out/     # Tesseract must be on PATH
