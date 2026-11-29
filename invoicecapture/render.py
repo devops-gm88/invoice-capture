@@ -170,6 +170,39 @@ def _pdf_quartz(pdf: Path, out: Path, dpi: int, page: int) -> bool:
         return False
 
 
+def page_count(path: Path) -> int:
+    """How many pages an input has. Photos are one page; PDFs ask the renderer."""
+    if path.suffix.lower() != ".pdf":
+        return 1
+    gs = next((shutil.which(name) for name in GS_NAMES if shutil.which(name)), None)
+    if gs:
+        quoted = str(path).replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        try:
+            completed = subprocess.run(
+                [gs, "-q", "-dNODISPLAY", "-dSAFER", "-c",
+                 f"({quoted}) (r) file runpdfbegin pdfpagecount = quit"],
+                capture_output=True, text=True, timeout=60,
+            )
+            lines = [line.strip() for line in completed.stdout.splitlines() if line.strip()]
+            if completed.returncode == 0 and lines and lines[-1].isdigit():
+                return max(1, int(lines[-1]))
+        except (OSError, subprocess.SubprocessError):
+            pass
+    magick = next((shutil.which(name) for name in MAGICK_NAMES if shutil.which(name)), None)
+    if magick:
+        try:
+            completed = subprocess.run(
+                [magick, "identify", "-format", "%n\n", str(path)],
+                capture_output=True, text=True, timeout=60,
+            )
+            pages = [int(x) for x in completed.stdout.split() if x.isdigit()]
+            if completed.returncode == 0 and pages:
+                return max(1, max(pages))
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return 1
+
+
 def render(
     source: Path,
     workdir: Path,

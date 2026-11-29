@@ -73,13 +73,14 @@ def find_tesseract() -> str:
     )
 
 
-def run(image: Path, psm: int, dpi: int, timeout: int = DEFAULT_TIMEOUT) -> OcrResult:
+def run(image: Path, psm: int, dpi: int, timeout: int = DEFAULT_TIMEOUT,
+        lang: str = "eng") -> OcrResult:
     """Run one PSM mode and parse the TSV word table."""
     binary = find_tesseract()
     env = dict(os.environ)
     env.setdefault("OMP_THREAD_LIMIT", "1")
     command = [
-        binary, str(image), "stdout", "--psm", str(psm), "-l", "eng",
+        binary, str(image), "stdout", "--psm", str(psm), "-l", lang,
         "--dpi", str(dpi), "tsv",
     ]
     try:
@@ -135,6 +136,7 @@ def parse_tsv(tsv: str, psm: int, dpi: int) -> OcrResult:
                      dpi=dpi, lines=grouped)
 
 
-def recognize(image: Path, dpi: int, timeout: int = DEFAULT_TIMEOUT) -> tuple[OcrResult, ...]:
+def recognize(image: Path, dpi: int, timeout: int = DEFAULT_TIMEOUT,
+               lang: str = "eng") -> tuple[OcrResult, ...]:
     """Run PSM 4 and PSM 6; the caller chooses by extracted-field coverage."""
-    return tuple(run(image, psm, dpi, timeout) for psm in PSM_MODES)
+    return tuple(run(image, psm, dpi, timeout, lang) for psm in PSM_MODES)

@@ -43,9 +43,12 @@ def _expand_inputs(inputs: list[str]) -> list[Path]:
     return sorted(files, key=lambda p: (p.name, str(p)))
 
 
-def _failed_record(file_name: str, reason: str, detail: str) -> dict:
+def _failed_record(file_name: str, reason: str, detail: str, page: int = 0,
+                   pages: int = 1) -> dict:
     return {
         "file": file_name,
+        "page": page,
+        "pages": pages,
         "status": "held",
         "hold_reason": reason,
         "hold_detail": detail,
@@ -64,16 +67,18 @@ def process_file(
     min_confidence: float = validate.DEFAULT_MIN_CONFIDENCE,
     dpi: int = render.TARGET_DPI,
     page: int = 0,
+    lang: str = "eng",
+    pages: int = 1,
 ) -> dict:
-    """One invoice: render, read both PSM modes, extract, check, file or hold."""
+    """One invoice page: render, read both PSM modes, extract, check, file or hold."""
     try:
         rendered = render.render(path, workdir, dpi=dpi, page=page)
     except render.RenderError as exc:
-        return _failed_record(path.name, "render_failed", str(exc))
+        return _failed_record(path.name, "render_failed", str(exc), page, pages)
     try:
-        readings = ocr.recognize(rendered.path, rendered.dpi)
+        readings = ocr.recognize(rendered.path, rendered.dpi, lang=lang)
     except ocr.OcrError as exc:
-        return _failed_record(path.name, "ocr_failed", str(exc))
+        return _failed_record(path.name, "ocr_failed", str(exc), page, pages)
 
     best: tuple[tuple[int, float, int], object, extract.Extraction] | None = None
     for reading in readings:
@@ -86,10 +91,37 @@ def process_file(
 
     checks = validate.run_checks(extraction, rendered, seen, min_confidence)
     record = review.make_record(path.name, extraction, rendered, reading, checks)
+    record["page"] = page
+    record["pages"] = pages
     if record["status"] == "filed":
         seen.add(validate.record_key(extraction.values.get("vendor"),
                                      extraction.values.get("invoice_no")))
     return record
+
+
+def process_path(
+    path: Path,
+    workdir: Path,
+    seen: set[tuple[str, str]],
+    min_confidence: float = validate.DEFAULT_MIN_CONFIDENCE,
+    dpi: int = render.TARGET_DPI,
+    page: int | None = None,
+    pages: str = "all",
+    lang: str = "eng",
+) -> list[dict]:
+    """Every requested page of one input file becomes one record."""
+    total = render.page_count(path)
+    if page is not None:
+        wanted = [page]
+    elif pages == "first":
+        wanted = [0]
+    else:
+        wanted = list(range(total))
+    records = []
+    for index in wanted:
+        records.append(process_file(path, workdir, seen, min_confidence, dpi,
+                                    index, lang, total))
+    return records
 
 
 def _load_seen(out: Path) -> set[tuple[str, str]]:
@@ -128,8 +160,10 @@ def run(
     out: Path | None = None,
     min_confidence: float = validate.DEFAULT_MIN_CONFIDENCE,
     dpi: int = render.TARGET_DPI,
-    page: int = 0,
+    page: int | None = None,
     workdir: Path | None = None,
+    pages: str = "all",
+    lang: str = "eng",
 ) -> dict:
     files = _expand_inputs(inputs)
     if out is not None:
@@ -140,7 +174,8 @@ def run(
     with tempfile.TemporaryDirectory(prefix="invoice-capture-") as tmp:
         work = workdir or Path(tmp)
         for path in files:
-            records.append(process_file(path, work, seen, min_confidence, dpi, page))
+            records.extend(process_path(path, work, seen, min_confidence, dpi,
+                                        page, pages, lang))
 
     queue = review.build_queue(records)
     if out is not None:
@@ -153,6 +188,8 @@ def _write_outputs(out: Path, queue: dict, records: list[dict]) -> None:
         folder = out / record["status"]
         folder.mkdir(exist_ok=True)
         stem = Path(record["file"]).stem
+        if record.get("pages", 1) > 1:
+            stem = f"{stem}-p{record.get('page', 0) + 1}"
         (folder / f"{stem}.json").write_text(
             json.dumps(record, indent=2, sort_keys=True) + "\n"
         )
@@ -179,7 +216,13 @@ def build_parser() -> argparse.ArgumentParser:
                         help="hold a record when a required field's OCR confidence is below this")
     parser.add_argument("--dpi", type=int, default=render.TARGET_DPI,
                         help="raster resolution for PDF input (default 300)")
-    parser.add_argument("--page", type=int, default=0, help="0-based page of a PDF (default 0)")
+    parser.add_argument("--pages", choices=("all", "first"), default="all",
+                        help="process every page of a PDF, or only the first (default: every page)")
+    parser.add_argument("--page", type=int, default=None,
+                        help="process one 0-based page of a PDF instead of all of them")
+    parser.add_argument("--lang", default="eng",
+                        help="Tesseract language code for OCR (default: eng; needs the "
+                             "language data installed)")
     parser.add_argument("--version", action="version", version=f"invoice-capture {VERSION}")
     return parser
 
@@ -191,7 +234,8 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return EXIT_ERROR
     try:
-        queue = run(args.inputs, args.out, args.min_confidence, args.dpi, args.page)
+        queue = run(args.inputs, args.out, args.min_confidence, args.dpi, args.page,
+                    pages=args.pages, lang=args.lang)
     except CliError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ERROR

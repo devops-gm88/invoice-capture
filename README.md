@@ -4,7 +4,7 @@ A photographed or scanned supplier invoice becomes a checked structured record o
 computer. The tool does not upload anything, and it does not file a record it cannot verify.
 
 [![CI](https://github.com/devops-gm88/invoice-capture/actions/workflows/ci.yml/badge.svg)](https://github.com/devops-gm88/invoice-capture/actions/workflows/ci.yml)
-**65 unittest tests**, Python 3.11 / 3.12 / 3.13, standard library plus Tesseract, green in
+**72 unittest tests**, Python 3.11 / 3.12 / 3.13, standard library plus Tesseract, green in
 [CI run 46288186791](https://github.com/devops-gm88/invoice-capture/actions/runs/46288186791).
 Six synthetic supplier invoices: **48/48** expected field values extracted exactly,
 **3 held** by validation (a wrong total, an unreadable date, a duplicate), and **0 silently
@@ -14,14 +14,15 @@ filed with wrong numbers**.
 python3 -m invoicecapture fixtures/ --out out/     # Tesseract must be on PATH
 ```
 
-Scope: printed single-page invoices — not handwriting, not receipts without a total, not
-multi-page statements.
+Scope: printed invoices, any number of pages per PDF (every page is processed by default), one
+invoice per page; not handwriting, and not receipts without a total.
 
 ## What it does
 
-For each file it renders one 300-dpi page (PDF through ImageMagick or Ghostscript; a photo is
-passed through), reads it with Tesseract twice, extracts the fields deterministically, runs five
-checks, and either files the record or puts it in a review queue with the rule that failed.
+For each file it renders every page at 300 dpi (PDF through ImageMagick or Ghostscript; a photo
+is passed through), reads each page with Tesseract twice, extracts the fields deterministically,
+runs five checks, and either files the record or puts it in a review queue with the rule that
+failed. `--pages first` limits a PDF to its first page and `--page N` selects one page.
 
 ```text
 $ python3 -m invoicecapture fixtures/ --out out/
@@ -78,6 +79,24 @@ tests prove the failing branch, not just the passing one: the bad-total fixture 
 the arithmetic in the detail, the no-date fixture is held as `unreadable_date`, the rescan is
 held as `duplicate`, and `--min-confidence 100` turns a clean invoice into a
 `low_confidence` hold.
+
+## Languages
+
+English is the default. Tesseract ships its language data separately; install the packs for the
+languages you need and pass the code with `--lang`:
+
+```bash
+brew install tesseract-lang                     # macOS: every language, then e.g. --lang ben
+sudo apt install tesseract-ocr-ben              # Debian/Ubuntu: one pack per language
+python3 -m invoicecapture invoices/ --out out/ --lang ben
+tesseract --list-langs                           # what is installed here
+```
+
+The OCR layer is multilingual; the **field vocabulary is not**. Vendor, dates, `INVOICE`,
+`SUBTOTAL`, `HST` and `TOTAL` are recognised from English and Canadian invoice labels
+(`invoicecapture/extract.py`). A page in another language will be read, and its fields may be
+held for review until the label rules for that language are added. That is a scoped change, not
+a switch: it needs real sample invoices and the labels they actually print.
 
 ## Why 300 dpi is not a preference
 
@@ -142,10 +161,14 @@ same batch into the same directory holds all three as duplicates, which is the l
 ## What is not proven
 
 - Handwriting: not attempted. A handwritten date is `unreadable_date` and is held.
-- Multi-page statements: page 0 only (`--page` exists, but nobody has tested page 2+).
+- Multi-page documents: every page of a PDF is processed by default and each page becomes its own
+  record (`--pages first` and `--page N` narrow it). This has not been exercised against a real
+  multi-page statement; the combined-page fixtures are synthetic.
 - Skewed or low-light phone photos: the confidence gate will hold them, but the pass rate is
   unmeasured; the six fixtures are clean, straight, synthetic pages.
-- Languages: English only (`eng` traineddata).
+- Languages: the field labels are English and Canadian invoice labels. Other languages can be
+  read once their Tesseract pack is installed and passed with `--lang`, but the label rules for
+  those fields have to be mapped before a record will file.
 - Tax shapes other than a single `HST/GST/PST` line at a percentage.
 - Windows: supported in code, **untested** by the author. macOS and Linux are what the
   measurements above come from.
@@ -164,7 +187,7 @@ Files: `tests/test_extract.py` (field values and the 48/48 count), `test_validat
 and its failing branch), `test_ocr.py` (TSV parsing, both PSM modes), `test_render.py` (300 dpi,
 72-dpi control, passthrough), `test_cli.py` (outputs, exit codes, thresholds, the 72-dpi
 quality gate), `test_determinism.py`, `test_offline.py`, `test_fixtures.py` (fixtures and
-expectations cannot drift), `test_readme.py` (this file's numbers are measured).
+expectations cannot drift), `test_readme.py` (this file's numbers are measured),  (multi-page PDFs, page selection, ).
 
 Fixtures: `fixtures/invoices.json` is the single source of truth; `fixtures/make_fixtures.py`
 renders one HTML page and one PDF per record and derives `fixtures/expected.json`. The rendered
