@@ -3,8 +3,9 @@
     python3 -m invoicecapture invoices/ --out out/
 
 The process is offline by construction: this module and everything it imports
-use only the standard library and two local binaries (Tesseract, and a PDF
-renderer for PDF input). There is no online mode to switch on.
+use only the standard library and local binaries (Tesseract, a PDF renderer for
+PDF input, and optionally the Docling CLI behind the opt-in backend). There is
+no online mode to switch on.
 """
 from __future__ import annotations
 
@@ -14,9 +15,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import extract, ocr, render, review, validate
+from . import docling_backend, extract, ocr, render, review, validate
 
 VERSION = "0.1.0"
+BACKENDS = ("tesseract", "docling")
 INPUT_SUFFIXES = {".pdf"} | render.IMAGE_SUFFIXES
 EXIT_OK = 0
 EXIT_HELD = 2
@@ -69,15 +71,16 @@ def process_file(
     page: int = 0,
     lang: str = "eng",
     pages: int = 1,
+    backend: str = "tesseract",
 ) -> dict:
-    """One invoice page: render, read both PSM modes, extract, check, file or hold."""
+    """One invoice page: render, read, extract, check, file or hold."""
     try:
         rendered = render.render(path, workdir, dpi=dpi, page=page)
     except render.RenderError as exc:
         return _failed_record(path.name, "render_failed", str(exc), page, pages)
     try:
-        readings = ocr.recognize(rendered.path, rendered.dpi, lang=lang)
-    except ocr.OcrError as exc:
+        readings = _read(rendered, backend, lang)
+    except (ocr.OcrError, docling_backend.DoclingError) as exc:
         return _failed_record(path.name, "ocr_failed", str(exc), page, pages)
 
     best: tuple[tuple[int, float, int], object, extract.Extraction] | None = None
@@ -99,6 +102,15 @@ def process_file(
     return record
 
 
+def _read(rendered: render.Rendered, backend: str, lang: str) -> tuple[ocr.OcrResult, ...]:
+    if backend == "docling":
+        return docling_backend.recognize(rendered.path, rendered.width,
+                                         rendered.height, rendered.dpi)
+    if backend != "tesseract":
+        raise ocr.OcrError(f"unknown backend: {backend}")
+    return ocr.recognize(rendered.path, rendered.dpi, lang=lang)
+
+
 def process_path(
     path: Path,
     workdir: Path,
@@ -108,6 +120,7 @@ def process_path(
     page: int | None = None,
     pages: str = "all",
     lang: str = "eng",
+    backend: str = "tesseract",
 ) -> list[dict]:
     """Every requested page of one input file becomes one record."""
     total = render.page_count(path)
@@ -120,7 +133,7 @@ def process_path(
     records = []
     for index in wanted:
         records.append(process_file(path, workdir, seen, min_confidence, dpi,
-                                    index, lang, total))
+                                    index, lang, total, backend))
     return records
 
 
@@ -164,7 +177,15 @@ def run(
     workdir: Path | None = None,
     pages: str = "all",
     lang: str = "eng",
+    backend: str = "tesseract",
 ) -> dict:
+    if backend not in BACKENDS:
+        raise CliError(f"unknown backend: {backend}")
+    if backend == "docling":
+        try:
+            docling_backend.find_docling()
+        except docling_backend.DoclingError as exc:
+            raise CliError(str(exc)) from exc
     files = _expand_inputs(inputs)
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
@@ -175,7 +196,7 @@ def run(
         work = workdir or Path(tmp)
         for path in files:
             records.extend(process_path(path, work, seen, min_confidence, dpi,
-                                        page, pages, lang))
+                                        page, pages, lang, backend))
 
     queue = review.build_queue(records)
     if out is not None:
@@ -220,6 +241,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="process every page of a PDF, or only the first (default: every page)")
     parser.add_argument("--page", type=int, default=None,
                         help="process one 0-based page of a PDF instead of all of them")
+    parser.add_argument("--backend", choices=BACKENDS, default="tesseract",
+                        help="reading backend: tesseract (default) or an opt-in "
+                             "docling subprocess (see README)")
     parser.add_argument("--lang", default="eng",
                         help="Tesseract language code for OCR (default: eng; needs the "
                              "language data installed)")
@@ -235,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_ERROR
     try:
         queue = run(args.inputs, args.out, args.min_confidence, args.dpi, args.page,
-                    pages=args.pages, lang=args.lang)
+                    pages=args.pages, lang=args.lang, backend=args.backend)
     except CliError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ERROR

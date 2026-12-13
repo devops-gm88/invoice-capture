@@ -4,8 +4,10 @@ A photographed or scanned supplier invoice becomes a checked structured record o
 computer. The tool does not upload anything, and it does not file a record it cannot verify.
 
 [![CI](https://github.com/devops-gm88/invoice-capture/actions/workflows/ci.yml/badge.svg)](https://github.com/devops-gm88/invoice-capture/actions/workflows/ci.yml)
-**72 unittest tests**, Python 3.11 / 3.12 / 3.13, standard library plus Tesseract, green in
-[CI run 46288186791](https://github.com/devops-gm88/invoice-capture/actions/runs/46288186791).
+**91 unittest tests**, Python 3.11 / 3.12 / 3.13, standard library plus Tesseract; the
+opt-in Docling tests skip cleanly when its binary is absent, so the default run stays green
+([CI run 46288186791](https://github.com/devops-gm88/invoice-capture/actions/runs/46288186791)
+was green on the 72 tests that existed before the Docling backend).
 Six synthetic supplier invoices: **48/48** expected field values extracted exactly,
 **3 held** by validation (a wrong total, an unreadable date, a duplicate), and **0 silently
 filed with wrong numbers**.
@@ -98,12 +100,57 @@ The OCR layer is multilingual; the **field vocabulary is not**. Vendor, dates, `
 held for review until the label rules for that language are added. That is a scoped change, not
 a switch: it needs real sample invoices and the labels they actually print.
 
+## Optional Docling Backend
+
+[Docling](https://github.com/docling-project/docling) can read the page instead of Tesseract. It
+is opt in, and it is not a dependency: `pyproject.toml` is unchanged, no Docling module is
+imported, and the default run never reaches it.
+
+```bash
+DOCLING=/path/to/docling python3 -m invoicecapture invoices/ --out out/ --backend docling
+python3 -m invoicecapture invoices/ --out out/ --backend docling    # when docling is on PATH
+```
+
+`DOCLING` is resolved the same way as `TESSERACT`: the variable wins when it names an existing
+file, otherwise the binary comes from `PATH`. Docling runs as one subprocess per page
+(`docling convert` to DoclingDocument JSON, table structure off), and the adapter rebuilds word
+boxes and lines from that JSON, including the header band and label-then-value geometry the
+extractor relies on. Extraction and all five checks are the same code for both backends, so a
+page is filed or held by identical rules.
+
+One caveat is visible on the record: Docling reports no per word confidence, so the adapter
+assigns a fixed 90.0. The confidence rule cannot hold Docling output unless `--min-confidence`
+is set above 90; the other four rules still apply in full.
+
+Measured with `scripts/bench_backends.py` on this machine (Tesseract 5.5.4, Docling 2.158.0,
+Python 3.14.7, macOS arm64). The committed detail is in
+[reports/backend-benchmark.md](reports/backend-benchmark.md) and
+[reports/backend-benchmark.json](reports/backend-benchmark.json).
+
+| Set | Backend | Exact fields | Unsafe filings | Median s/page |
+|---|---|---|---|---|
+| 6 clean fixtures | Tesseract | 48/48 | 0 | 2.40 |
+| 6 clean fixtures | Docling | 48/48 | 0 | 20.34 |
+| 24 degraded pages | Tesseract | 174/192 | 3 | 1.18 |
+| 24 degraded pages | Docling | 178/192 | 1 | 19.72 |
+
+The degraded set is four deterministic variants of every fixture, generated into a temporary
+directory: 1.6 degree skew, dimmed low contrast, JPEG quality 35, and a 150 dpi photo style
+render. By variant Docling is stronger on low contrast (48/48 against 43/48) and on the 150 dpi
+render (46/48 against 40/48), equal on JPEG compression (48/48 both), and weaker on skew
+(36/48 against 43/48), where it held all six pages rather than filing three of them with wrong
+values. It is also 8 to 17 times slower per page, because every page is a fresh subprocess and
+model load, which is why Tesseract stays the default.
+
+`--input-dir <path>` runs both backends on private PDFs and photos and prints aggregate counts
+and timings only: no file name is printed, and nothing is written.
+
 ## Why 300 dpi is not a preference
 
 The same fixture rendered at 72 dpi is 612 px wide. Upscaled back to 300 dpi it loses the
 subtotal line, the fields that remain carry confidences in the low 50s-80s, and the run is held
 as `low_confidence`; rendered at 300 dpi the same page extracts **48/48** expected values. The
-pixels were not recovered by upscaling — interpolation invents them — so the code records
+pixels were not recovered by upscaling (interpolation invents them), so the code records
 `"upscaled": true`, needs a higher confidence, and refuses to file on the strength of a guess.
 `tests/test_cli.py::LowQualityInputTests` asserts that the 72-dpi page is either held for
 confidence or filed with the exactly correct numbers, and never filed with wrong ones.
@@ -119,7 +166,7 @@ PDF input and to upscale a small photo; PNG photos that are already high-resolut
 brew install tesseract imagemagick
 ```
 
-**Windows** — the code path is the same but this has not been tested by the author (see below).
+**Windows**: the code path is the same but this has not been tested by the author (see below).
 Install [Tesseract for Windows](https://github.com/UB-Mannheim/tesseract/wiki) and
 [ImageMagick](https://imagemagick.org/script/download.php#windows), then set
 `TESSERACT=C:\Program Files\Tesseract-OCR\tesseract.exe` if it is not on `PATH`. The auto-detect
@@ -131,13 +178,16 @@ path already looks in `C:\Program Files\Tesseract-OCR`.
 sudo apt-get install tesseract-ocr imagemagick ghostscript
 ```
 
-No `pip install`, no virtualenv, no API key, no model download:
+No `pip install`, no virtualenv, no API key, no model download for the default backend:
 
 ```bash
 python3 -m invoicecapture invoice.pdf --out out/
 python3 -m invoicecapture scan1.jpg scan2.png --out out/ --csv
 python3 -m invoicecapture invoices/ --out out/ --json
 ```
+
+The optional Docling backend (see above) is the one exception: it needs its own binary and
+downloads its layout model on first use.
 
 `--offline` exists to be explicit and is the default; `--no-offline` is refused because there is
 no online mode. The optional macOS Quartz PDF fallback (pyobjc) is a convenience when
@@ -179,7 +229,11 @@ same batch into the same directory holds all three as duplicates, which is the l
 
 ```bash
 python3 -m unittest discover -v
+DOCLING=/path/to/docling python3 -m unittest discover -v    # the Docling tests run too
 ```
+
+Without the `DOCLING` variable (or `docling` on `PATH`) the eight end-to-end Docling tests skip
+cleanly, which is how CI stays green on a machine without Docling.
 
 `python3 scripts/report_accuracy.py` prints the per-field table and the held records.
 
@@ -187,7 +241,9 @@ Files: `tests/test_extract.py` (field values and the 48/48 count), `test_validat
 and its failing branch), `test_ocr.py` (TSV parsing, both PSM modes), `test_render.py` (300 dpi,
 72-dpi control, passthrough), `test_cli.py` (outputs, exit codes, thresholds, the 72-dpi
 quality gate), `test_determinism.py`, `test_offline.py`, `test_fixtures.py` (fixtures and
-expectations cannot drift), `test_readme.py` (this file's numbers are measured),  (multi-page PDFs, page selection, ).
+expectations cannot drift), `test_readme.py` (this file's numbers are measured),
+`test_pages.py` (multi-page PDFs, page selection), `test_docling.py` (the opt-in Docling
+reading and, when the binary is present, the six fixtures end to end).
 
 Fixtures: `fixtures/invoices.json` is the single source of truth; `fixtures/make_fixtures.py`
 renders one HTML page and one PDF per record and derives `fixtures/expected.json`. The rendered

@@ -51,6 +51,7 @@ class OcrResult:
     mean_conf: float
     dpi: int
     lines: tuple[tuple[Word, ...], ...] = field(default=())
+    backend: str = "tesseract"
 
     @property
     def min_conf(self) -> float:

@@ -1,0 +1,200 @@
+{
+  "clean": {
+    "docling": {
+      "expected_holds": 3,
+      "field_match_percent": 100.0,
+      "fields_exact": 48,
+      "fields_total": 48,
+      "filed": 3,
+      "held": 3,
+      "median_seconds_per_page": 20.34,
+      "outcome_matches": 6,
+      "pages": 6,
+      "reason_matches": 3,
+      "total_seconds": 123.18,
+      "unsafe_filings": 0
+    },
+    "tesseract": {
+      "expected_holds": 3,
+      "field_match_percent": 100.0,
+      "fields_exact": 48,
+      "fields_total": 48,
+      "filed": 3,
+      "held": 3,
+      "median_seconds_per_page": 2.4,
+      "outcome_matches": 6,
+      "pages": 6,
+      "reason_matches": 3,
+      "total_seconds": 14.47,
+      "unsafe_filings": 0
+    }
+  },
+  "environment": {
+    "docling": "2.158.0",
+    "docling_parse": "7.29.1",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "tesseract": "5.5.4"
+  },
+  "messy": {
+    "by_variant": {
+      "docling": {
+        "jpeg": {
+          "expected_holds": 3,
+          "field_match_percent": 100.0,
+          "fields_exact": 48,
+          "fields_total": 48,
+          "filed": 0,
+          "held": 6,
+          "median_seconds_per_page": 19.05,
+          "outcome_matches": 3,
+          "pages": 6,
+          "reason_matches": 3,
+          "total_seconds": 116.78,
+          "unsafe_filings": 0
+        },
+        "photo150": {
+          "expected_holds": 3,
+          "field_match_percent": 95.8,
+          "fields_exact": 46,
+          "fields_total": 48,
+          "filed": 1,
+          "held": 5,
+          "median_seconds_per_page": 20.94,
+          "outcome_matches": 4,
+          "pages": 6,
+          "reason_matches": 3,
+          "total_seconds": 124.63,
+          "unsafe_filings": 1
+        },
+        "shadow": {
+          "expected_holds": 3,
+          "field_match_percent": 100.0,
+          "fields_exact": 48,
+          "fields_total": 48,
+          "filed": 3,
+          "held": 3,
+          "median_seconds_per_page": 19.0,
+          "outcome_matches": 6,
+          "pages": 6,
+          "reason_matches": 3,
+          "total_seconds": 117.06,
+          "unsafe_filings": 0
+        },
+        "skew": {
+          "expected_holds": 3,
+          "field_match_percent": 75.0,
+          "fields_exact": 36,
+          "fields_total": 48,
+          "filed": 0,
+          "held": 6,
+          "median_seconds_per_page": 20.25,
+          "outcome_matches": 3,
+          "pages": 6,
+          "reason_matches": 0,
+          "total_seconds": 118.26,
+          "unsafe_filings": 0
+        }
+      },
+      "tesseract": {
+        "jpeg": {
+          "expected_holds": 3,
+          "field_match_percent": 100.0,
+          "fields_exact": 48,
+          "fields_total": 48,
+          "filed": 0,
+          "held": 6,
+          "median_seconds_per_page": 1.19,
+          "outcome_matches": 3,
+          "pages": 6,
+          "reason_matches": 2,
+          "total_seconds": 7.18,
+          "unsafe_filings": 0
+        },
+        "photo150": {
+          "expected_holds": 3,
+          "field_match_percent": 83.3,
+          "fields_exact": 40,
+          "fields_total": 48,
+          "filed": 0,
+          "held": 6,
+          "median_seconds_per_page": 1.85,
+          "outcome_matches": 3,
+          "pages": 6,
+          "reason_matches": 0,
+          "total_seconds": 11.05,
+          "unsafe_filings": 0
+        },
+        "shadow": {
+          "expected_holds": 3,
+          "field_match_percent": 89.6,
+          "fields_exact": 43,
+          "fields_total": 48,
+          "filed": 0,
+          "held": 6,
+          "median_seconds_per_page": 1.12,
+          "outcome_matches": 3,
+          "pages": 6,
+          "reason_matches": 0,
+          "total_seconds": 6.72,
+          "unsafe_filings": 0
+        },
+        "skew": {
+          "expected_holds": 3,
+          "field_match_percent": 89.6,
+          "fields_exact": 43,
+          "fields_total": 48,
+          "filed": 3,
+          "held": 3,
+          "median_seconds_per_page": 1.17,
+          "outcome_matches": 6,
+          "pages": 6,
+          "reason_matches": 3,
+          "total_seconds": 7.08,
+          "unsafe_filings": 3
+        }
+      }
+    },
+    "total": {
+      "docling": {
+        "expected_holds": 12,
+        "field_match_percent": 92.7,
+        "fields_exact": 178,
+        "fields_total": 192,
+        "filed": 4,
+        "held": 20,
+        "median_seconds_per_page": 19.72,
+        "outcome_matches": 16,
+        "pages": 24,
+        "reason_matches": 9,
+        "total_seconds": 476.73,
+        "unsafe_filings": 1
+      },
+      "tesseract": {
+        "expected_holds": 12,
+        "field_match_percent": 90.6,
+        "fields_exact": 174,
+        "fields_total": 192,
+        "filed": 3,
+        "held": 21,
+        "median_seconds_per_page": 1.18,
+        "outcome_matches": 15,
+        "pages": 24,
+        "reason_matches": 5,
+        "total_seconds": 32.03,
+        "unsafe_filings": 3
+      }
+    },
+    "variants": {
+      "jpeg": "JPEG quality 35 at 300 dpi",
+      "photo150": "rendered at 150 dpi, 0.6 px blur, JPEG quality 70",
+      "shadow": "dimmed to 78 percent brightness and 55 percent saturation, low contrast",
+      "skew": "rotated 1.6 degrees, photo style corners"
+    }
+  },
+  "notes": [
+    "Docling has no per word confidence; the adapter assigns 90.0.",
+    "Docling runs with table structure disabled and one subprocess per page.",
+    "The messy set is generated into a temporary directory and never committed."
+  ]
+}

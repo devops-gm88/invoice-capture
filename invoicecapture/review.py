@@ -51,6 +51,7 @@ def make_record(
         "warnings": list(rendered.warnings),
     }
     record["ocr"] = {
+        "backend": reading.backend,
         "psm": reading.psm,
         "mean_confidence": reading.mean_conf,
         "words": len(reading.words),
